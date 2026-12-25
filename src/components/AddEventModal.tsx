@@ -125,7 +125,7 @@ export function AddEventModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Mom's Birthday, Exam Day..."
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-crimson-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-crimson-400 dark:focus:bg-slate-950"
+              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-crimson-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-crimson-400 dark:focus:bg-slate-950 sm:text-sm"
             />
           </div>
 
@@ -164,7 +164,7 @@ export function AddEventModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Add a brief reminder..."
-              className="mt-1.5 min-h-[44px] w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-crimson-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-crimson-400 dark:focus:bg-slate-950"
+              className="mt-1.5 min-h-[44px] w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-crimson-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-crimson-400 dark:focus:bg-slate-950 sm:text-sm"
             />
           </div>
 

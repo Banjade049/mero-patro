@@ -212,7 +212,7 @@ export function Header({
                     : 'Search holidays, festivals, dates...'
                 }
                 aria-label="Search holidays, festivals, and personal dates"
-                className="min-h-[38px] w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-8 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-crimson-500 focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-crimson-400 dark:focus:bg-slate-900"
+                className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-8 text-base text-slate-900 placeholder:text-slate-400 transition-colors focus:border-crimson-500 focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-crimson-400 dark:focus:bg-slate-900 sm:min-h-[38px] sm:py-1.5 sm:text-sm"
               />
               {query && (
                 <button

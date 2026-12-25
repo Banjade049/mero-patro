@@ -1,5 +1,5 @@
 import { memo, useMemo, useRef } from 'react'
-import { CalendarCheck2, ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarCheck2, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import type {
   LanguageMode,
   NumeralMode,
@@ -130,22 +130,28 @@ export const CalendarGrid = memo(function CalendarGrid({
             <label htmlFor="month-selector" className="sr-only">
               Select BS Month
             </label>
-            <select
-              id="month-selector"
-              value={activeMonth}
-              onChange={(e) => onSelectMonth(Number(e.target.value))}
-              className="min-w-0 cursor-pointer bg-transparent px-1.5 py-1 text-center text-xs font-semibold text-slate-800 focus:outline-none dark:text-slate-100 sm:px-2"
-            >
-              {BS_MONTHS.map((m) => (
-                <option
-                  key={m.index}
-                  value={m.index}
-                  className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
-                >
-                  {language === 'bilingual' ? `${m.en} (${m.ne})` : m.en}
-                </option>
-              ))}
-            </select>
+            <div className="relative flex min-w-0 items-center">
+              <select
+                id="month-selector"
+                value={activeMonth}
+                onChange={(e) => onSelectMonth(Number(e.target.value))}
+                className="min-w-0 cursor-pointer appearance-none bg-transparent py-1 pl-2 pr-6 text-center text-xs font-semibold text-slate-800 focus:outline-none dark:text-slate-100 sm:pl-2.5 sm:pr-7"
+              >
+                {BS_MONTHS.map((m) => (
+                  <option
+                    key={m.index}
+                    value={m.index}
+                    className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
+                  >
+                    {language === 'bilingual' ? `${m.en} (${m.ne})` : m.en}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                aria-hidden="true"
+                className="pointer-events-none absolute right-1.5 h-3.5 w-3.5 text-slate-600 dark:text-slate-200"
+              />
+            </div>
 
             <button
               type="button"
@@ -247,7 +253,7 @@ export const CalendarGrid = memo(function CalendarGrid({
 
           const cellClasses = [
             'group relative flex flex-col justify-between text-left transition-colors duration-150',
-            'min-h-[52px] p-1.5 sm:min-h-[82px] sm:p-2 lg:min-h-[96px]',
+            'min-h-[66px] px-1 py-1.5 sm:min-h-[84px] sm:p-2 lg:min-h-[96px]',
             !isLastColumn ? 'border-r border-slate-100 dark:border-slate-800/75' : '',
             !isLastRow ? 'border-b border-slate-100 dark:border-slate-800/75' : '',
             cell.inSupportedRange
@@ -322,68 +328,71 @@ export const CalendarGrid = memo(function CalendarGrid({
                 </span>
               </div>
 
-              {/* Center/Bottom: Tithi (Desktop md+) + Event Pill */}
-              <div className="mt-0.5 hidden w-full flex-col gap-0.5 md:flex">
-                {panchanga && (
-                  <span
-                    className={`truncate text-[9.5px] font-medium leading-[1.35] ${
-                      isSpecialTithi
-                        ? 'text-amber-700 dark:text-amber-300'
-                        : !cell.inCurrentMonth
-                          ? 'text-slate-400/70 dark:text-slate-600'
-                          : 'text-slate-500 dark:text-slate-400'
-                    } ${language === 'bilingual' ? 'font-ne' : ''}`}
-                    title={`${panchanga.pakshaEn} ${panchanga.tithiEn} (${panchanga.pakshaNe} ${panchanga.tithiNe})`}
-                  >
-                    {language === 'bilingual' ? panchanga.tithiNe : panchanga.tithiEn}
-                  </span>
-                )}
+              {/* Middle: Tithi (always visible on BOTH mobile & desktop) */}
+              {panchanga && (
+                <span
+                  className={`block w-full truncate py-0.5 text-[10px] font-medium leading-[1.45] sm:text-[10px] ${
+                    isSpecialTithi
+                      ? 'font-semibold text-amber-700 dark:text-[#FCD34D]'
+                      : !cell.inCurrentMonth
+                        ? 'text-slate-400/80 dark:text-slate-500'
+                        : 'text-slate-600 dark:text-[#CBD5E1]'
+                  } ${language === 'bilingual' ? 'font-ne' : ''}`}
+                  title={`${panchanga.pakshaEn} ${panchanga.tithiEn} (${panchanga.pakshaNe} ${panchanga.tithiNe})`}
+                >
+                  {language === 'bilingual' ? panchanga.tithiNe : panchanga.tithiEn}
+                </span>
+              )}
 
-                {visibleDesktopTags.map((tag) => (
-                  <div
-                    key={tag.id}
-                    title={
-                      tag.fullTitleNe
-                        ? `${tag.fullTitleEn} — ${tag.fullTitleNe}`
-                        : tag.fullTitleEn
-                    }
-                    className={`group/tag relative w-full rounded-md px-1.5 py-[2px] text-[10px] font-semibold leading-[1.4] ${
-                      tag.tone === 'holiday'
-                        ? 'badge-holiday-soft'
-                        : tag.tone === 'festival'
-                          ? 'badge-festival-soft'
-                          : 'badge-personal-soft'
-                    }`}
-                  >
-                    <span
-                      className={`block truncate pt-[1px] ${language === 'bilingual' && tag.tone !== 'personal' ? 'font-ne' : ''}`}
+              {/* Desktop Event Pill */}
+              {visibleDesktopTags.length > 0 && (
+                <div className="hidden w-full flex-col gap-0.5 md:flex">
+                  {visibleDesktopTags.map((tag) => (
+                    <div
+                      key={tag.id}
+                      title={
+                        tag.fullTitleNe
+                          ? `${tag.fullTitleEn} — ${tag.fullTitleNe}`
+                          : tag.fullTitleEn
+                      }
+                      className={`group/tag relative w-full rounded-md px-1.5 py-[2px] text-[10px] font-semibold leading-[1.45] ${
+                        tag.tone === 'holiday'
+                          ? 'badge-holiday-soft'
+                          : tag.tone === 'festival'
+                            ? 'badge-festival-soft'
+                            : 'badge-personal-soft'
+                      }`}
                     >
-                      {tag.shortLabel}
-                    </span>
+                      <span
+                        className={`block truncate py-[1px] ${language === 'bilingual' && tag.tone !== 'personal' ? 'font-ne' : ''}`}
+                      >
+                        {tag.shortLabel}
+                      </span>
 
-                    <span
-                      role="tooltip"
-                      className={`pointer-events-none invisible absolute bottom-full z-50 mb-1.5 w-max max-w-[220px] rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-1.5 text-left text-[11px] font-medium leading-snug text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover/tag:visible group-hover/tag:opacity-100 dark:border-slate-600 dark:bg-slate-800 ${tooltipAlignClass}`}
-                    >
-                      <span className="block">{tag.fullTitleEn}</span>
-                      {tag.fullTitleNe && (
-                        <span className="font-ne mt-0.5 block text-[10px] font-normal text-slate-300">
-                          {tag.fullTitleNe}
-                        </span>
-                      )}
-                    </span>
-                  </div>
-                ))}
-                {extraTagCount > 0 && (
-                  <div className="px-0.5 text-[9px] font-semibold text-slate-500 dark:text-slate-400">
-                    +{formatNum(extraTagCount, numerals)} more
-                  </div>
-                )}
-              </div>
+                      <span
+                        role="tooltip"
+                        className={`pointer-events-none invisible absolute bottom-full z-50 mb-1.5 w-max max-w-[220px] rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-1.5 text-left text-[11px] font-medium leading-snug text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover/tag:visible group-hover/tag:opacity-100 dark:border-slate-600 dark:bg-slate-800 ${tooltipAlignClass}`}
+                      >
+                        <span className="block">{tag.fullTitleEn}</span>
+                        {tag.fullTitleNe && (
+                          <span className="font-ne mt-0.5 block text-[10px] font-normal text-slate-300">
+                            {tag.fullTitleNe}
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                  ))}
+                  {extraTagCount > 0 && (
+                    <div className="px-0.5 text-[9px] font-semibold text-slate-500 dark:text-slate-400">
+                      +{formatNum(extraTagCount, numerals)} more
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Mobile (<768px) Clean Dot Indicators Only */}
-              {(hasPublicHoliday || hasFestivalOrVrata || personal.length > 0) && (
-                <div className="mt-1 flex items-center justify-center gap-1 md:hidden">
+              {(hasPublicHoliday || hasFestivalOrVrata || personal.length > 0) ? (
+                <div className="mt-0.5 flex items-center justify-center gap-1 md:hidden">
                   {hasPublicHoliday && (
                     <span className="h-1.5 w-1.5 rounded-full bg-crimson-600 dark:bg-crimson-400" />
                   )}
@@ -397,6 +406,8 @@ export const CalendarGrid = memo(function CalendarGrid({
                     />
                   ))}
                 </div>
+              ) : (
+                <div className="h-2 md:hidden" aria-hidden="true" />
               )}
             </button>
           )
@@ -418,9 +429,9 @@ export const CalendarGrid = memo(function CalendarGrid({
             <span className="h-2 w-2 rounded-full bg-sky-500 dark:bg-sky-400" />
             Personal Date
           </span>
-          <span className="hidden items-center gap-1.5 md:inline-flex">
-            <span className="h-2 w-2 rounded-full bg-slate-400 dark:bg-slate-500" />
-            Tithi (तिथि)
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-slate-400 dark:bg-[#CBD5E1]" />
+            Tithi (<span className="font-ne py-0.5 leading-[1.4]">तिथि</span>)
           </span>
         </div>
         <span className="hidden md:inline">

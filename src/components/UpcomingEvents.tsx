@@ -211,16 +211,16 @@ export const UpcomingEvents = memo(function UpcomingEvents({
                                 : 'bg-amber-500 dark:bg-amber-400'
                           }`}
                         />
-                        <p className="truncate text-[13px] font-semibold text-slate-900 dark:text-slate-100">
+                        <p className="break-words text-[14px] font-semibold leading-snug text-slate-900 dark:text-slate-100 sm:truncate sm:text-[13px]">
                           {item.titleEn}
                         </p>
                       </div>
                       {language === 'bilingual' && item.titleNe && (
-                        <p className="font-ne mt-0.5 truncate pl-3 text-[11px] text-slate-600 dark:text-slate-400">
+                        <p className="font-ne mt-0.5 break-words py-0.5 pl-3 text-[12px] leading-[1.4] text-slate-600 dark:text-slate-400 sm:truncate sm:text-[11px]">
                           {item.titleNe}
                         </p>
                       )}
-                      <p className="mt-0.5 pl-3 text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                      <p className="mt-0.5 pl-3 text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:text-[10px]">
                         {item.dateLabel}
                       </p>
                     </div>

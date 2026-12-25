@@ -177,31 +177,31 @@ export function DayInspector({
           </span>
         </div>
 
-        <h3 className="mt-1 text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+        <h3 className="mt-1.5 text-[22px] font-bold leading-snug tracking-tight text-slate-900 dark:text-slate-50 sm:text-xl">
           {formatBsDateFull(bs, numerals)}
         </h3>
         <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
           {language === 'bilingual' ? (
-            <p className="font-ne text-xs font-semibold text-crimson-600 dark:text-crimson-300">
+            <p className="font-ne py-0.5 text-[14px] font-semibold leading-[1.45] text-crimson-600 dark:text-crimson-300 sm:text-xs">
               {formatBsDateNepali(bs)}
             </p>
           ) : (
             <span />
           )}
-          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-slate-400 sm:hidden">
-            <Clock className="h-2.5 w-2.5" />
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:hidden">
+            <Clock className="h-3 w-3" />
             <LiveNepalClock numerals={numerals} showSeconds />
           </span>
         </div>
-        <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+        <p className="mt-0.5 text-[13px] font-medium text-slate-500 dark:text-slate-400 sm:text-xs">
           {formatAdDateFull(ad)} (AD)
         </p>
       </div>
 
       {/* Daily Panchanga (दैनिक पञ्चाङ्ग) */}
-      <div className="border-b border-slate-100 bg-slate-50/60 px-4 py-2.5 dark:border-slate-800/80 dark:bg-slate-950/35">
+      <div className="border-b border-slate-100 bg-slate-50/60 px-4 py-3 dark:border-slate-800/80 dark:bg-slate-950/35 sm:py-2.5">
         <div className="flex flex-wrap items-center justify-between gap-1.5">
-          <h4 className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <h4 className="font-ne py-0.5 text-[11px] font-semibold uppercase leading-[1.4] tracking-wider text-slate-500 dark:text-slate-400 sm:text-[10px]">
             {language === 'bilingual' ? 'दैनिक पञ्चाङ्ग · Panchanga' : 'Daily Panchanga'}
           </h4>
           {autoVrataTags.length > 0 && (
@@ -209,7 +209,7 @@ export function DayInspector({
               {autoVrataTags.map((label) => (
                 <span
                   key={label}
-                  className="badge-festival-soft font-ne rounded-full px-2 py-[1px] text-[9px] font-semibold"
+                  className="badge-festival-soft font-ne rounded-full px-2 py-0.5 text-[10px] font-semibold leading-[1.35] sm:text-[9px]"
                 >
                   {label}
                 </span>
@@ -218,92 +218,88 @@ export function DayInspector({
           )}
         </div>
 
-        <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">
-          <div className="rounded-lg bg-white/80 px-2 py-1 dark:bg-slate-900/70">
-            <span className="block text-[9px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+        <div className="mt-2 grid grid-cols-2 items-stretch gap-2 text-[14px] sm:gap-x-3 sm:gap-y-1.5 sm:text-[11px]">
+          <div className="min-w-0 rounded-lg bg-white/85 px-2.5 py-1.5 dark:bg-slate-900/70 sm:px-2 sm:py-1">
+            <span className="block py-0.5 text-[10px] font-medium uppercase leading-[1.35] tracking-wide text-slate-500 dark:text-slate-400 sm:text-[9px]">
               {language === 'bilingual' ? 'तिथि · Tithi' : 'Tithi'}
             </span>
-            <span className={`font-semibold text-slate-900 dark:text-slate-100 ${language === 'bilingual' ? 'font-ne' : ''}`}>
+            <span className={`block break-words py-0.5 font-bold leading-[1.4] text-slate-900 dark:text-slate-100 sm:font-semibold ${language === 'bilingual' ? 'font-ne' : ''}`}>
               {language === 'bilingual'
                 ? `${panchanga.tithiNe} (${panchanga.pakshaNe})`
                 : `${panchanga.tithiEn} (${panchanga.pakshaEn.split(' ')[0]})`}
             </span>
           </div>
 
-          <div className="rounded-lg bg-white/80 px-2 py-1 dark:bg-slate-900/70">
-            <span className="block text-[9px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+          <div className="min-w-0 rounded-lg bg-white/85 px-2.5 py-1.5 dark:bg-slate-900/70 sm:px-2 sm:py-1">
+            <span className="block py-0.5 text-[10px] font-medium uppercase leading-[1.35] tracking-wide text-slate-500 dark:text-slate-400 sm:text-[9px]">
               {language === 'bilingual' ? 'नक्षत्र · Nakshatra' : 'Nakshatra'}
             </span>
-            <span className={`font-semibold text-slate-900 dark:text-slate-100 ${language === 'bilingual' ? 'font-ne' : ''}`}>
+            <span className={`block break-words py-0.5 font-bold leading-[1.4] text-slate-900 dark:text-slate-100 sm:font-semibold ${language === 'bilingual' ? 'font-ne' : ''}`}>
               {language === 'bilingual' ? panchanga.nakshatraNe : panchanga.nakshatraEn}
             </span>
           </div>
 
-          <div className="rounded-lg bg-white/80 px-2 py-1 dark:bg-slate-900/70">
-            <span className="block text-[9px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+          <div className="min-w-0 rounded-lg bg-white/85 px-2.5 py-1.5 dark:bg-slate-900/70 sm:px-2 sm:py-1">
+            <span className="block py-0.5 text-[10px] font-medium uppercase leading-[1.35] tracking-wide text-slate-500 dark:text-slate-400 sm:text-[9px]">
               {language === 'bilingual' ? 'योग · Yoga' : 'Yoga'}
             </span>
-            <span className={`font-semibold text-slate-900 dark:text-slate-100 ${language === 'bilingual' ? 'font-ne' : ''}`}>
+            <span className={`block break-words py-0.5 font-bold leading-[1.4] text-slate-900 dark:text-slate-100 sm:font-semibold ${language === 'bilingual' ? 'font-ne' : ''}`}>
               {language === 'bilingual' ? panchanga.yogaNe : panchanga.yogaEn}
             </span>
           </div>
 
-          <div className="rounded-lg bg-white/80 px-2 py-1 dark:bg-slate-900/70">
-            <span className="block text-[9px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+          <div className="min-w-0 rounded-lg bg-white/85 px-2.5 py-1.5 dark:bg-slate-900/70 sm:px-2 sm:py-1">
+            <span className="block py-0.5 text-[10px] font-medium uppercase leading-[1.35] tracking-wide text-slate-500 dark:text-slate-400 sm:text-[9px]">
               {language === 'bilingual' ? 'करण · Karana' : 'Karana'}
             </span>
-            <span className={`font-semibold text-slate-900 dark:text-slate-100 ${language === 'bilingual' ? 'font-ne' : ''}`}>
+            <span className={`block break-words py-0.5 font-bold leading-[1.4] text-slate-900 dark:text-slate-100 sm:font-semibold ${language === 'bilingual' ? 'font-ne' : ''}`}>
               {language === 'bilingual' ? panchanga.karanaNe : panchanga.karanaEn}
             </span>
           </div>
 
-          <div className="rounded-lg bg-white/80 px-2 py-1 dark:bg-slate-900/70">
-            <span className="block text-[9px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+          <div className="min-w-0 rounded-lg bg-white/85 px-2.5 py-1.5 dark:bg-slate-900/70 sm:px-2 sm:py-1">
+            <span className="block py-0.5 text-[10px] font-medium uppercase leading-[1.35] tracking-wide text-slate-500 dark:text-slate-400 sm:text-[9px]">
               {language === 'bilingual' ? 'चन्द्रराशि · Moon Sign' : 'Moon Sign'}
             </span>
-            <span className={`font-semibold text-slate-900 dark:text-slate-100 ${language === 'bilingual' ? 'font-ne' : ''}`}>
+            <span className={`block break-words py-0.5 font-bold leading-[1.4] text-slate-900 dark:text-slate-100 sm:font-semibold ${language === 'bilingual' ? 'font-ne' : ''}`}>
               {language === 'bilingual' ? panchanga.moonSignNe : panchanga.moonSignEn}
             </span>
           </div>
 
-          <div className="flex flex-col justify-center rounded-lg bg-white/80 px-2 py-1 dark:bg-slate-900/70">
-            <div className="flex items-center justify-between gap-1 text-[10px] font-semibold tabular-nums text-amber-700 dark:text-amber-300">
-              <span className="inline-flex items-center gap-1" title="Sunrise (सूर्योदय)">
-                <Sunrise className="h-3 w-3" />
-                {formatSunTime(panchanga.sunrise, numerals)}
-              </span>
+          <div className="flex min-w-0 flex-col justify-center gap-0.5 rounded-lg bg-white/85 px-2.5 py-1.5 dark:bg-slate-900/70 sm:px-2 sm:py-1">
+            <div className="flex items-center gap-1.5 text-[12px] font-bold tabular-nums text-amber-700 dark:text-amber-300 sm:text-[10px] sm:font-semibold">
+              <Sunrise className="h-3.5 w-3.5 shrink-0 sm:h-3 sm:w-3" />
+              <span title="Sunrise (सूर्योदय)">{formatSunTime(panchanga.sunrise, numerals)}</span>
             </div>
-            <div className="flex items-center justify-between gap-1 text-[10px] font-semibold tabular-nums text-indigo-600 dark:text-indigo-300">
-              <span className="inline-flex items-center gap-1" title="Sunset (सूर्यास्त)">
-                <Sunset className="h-3 w-3" />
-                {formatSunTime(panchanga.sunset, numerals)}
-              </span>
+            <div className="flex items-center gap-1.5 text-[12px] font-bold tabular-nums text-indigo-600 dark:text-indigo-300 sm:text-[10px] sm:font-semibold">
+              <Sunset className="h-3.5 w-3.5 shrink-0 sm:h-3 sm:w-3" />
+              <span title="Sunset (सूर्यास्त)">{formatSunTime(panchanga.sunset, numerals)}</span>
             </div>
           </div>
         </div>
       </div>
 
       {/* Official Holidays & Festivals */}
-      <div className="border-b border-slate-100 px-4 py-2.5 dark:border-slate-800/80">
-        <h4 className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+      <div className="border-b border-slate-100 px-4 py-3 dark:border-slate-800/80 sm:py-2.5">
+        <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 sm:text-[10px]">
           Holidays & Festivals
         </h4>
         {officialEvents.length === 0 ? (
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-[13px] text-slate-500 dark:text-slate-400 sm:text-xs">
             No official holiday or festival on this date.
           </p>
         ) : (
-          <ul className="mt-1.5 space-y-1.5">
+          <ul className="mt-2 space-y-2 sm:mt-1.5 sm:space-y-1.5">
             {officialEvents.map((ev) => (
               <li
                 key={ev.id}
-                className={`rounded-xl px-2.5 py-2 ${
+                className={`rounded-xl px-3 py-2.5 sm:px-2.5 sm:py-2 ${
                   ev.isPublicHoliday ? 'badge-holiday-soft' : 'badge-festival-soft'
                 }`}
               >
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide ${
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide sm:text-[9px] ${
                       ev.isPublicHoliday
                         ? 'bg-crimson-600 text-white'
                         : 'bg-amber-600 text-white dark:bg-amber-500 dark:text-slate-950'
@@ -316,7 +312,7 @@ export function DayInspector({
                         : 'Festival'}
                   </span>
                   {ev.scope && ev.scope !== 'national' && (
-                    <span className="rounded-full bg-white/85 px-2 py-0.5 text-[9px] font-semibold capitalize text-slate-700 dark:bg-slate-900/75 dark:text-slate-200">
+                    <span className="rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-semibold capitalize text-slate-700 dark:bg-slate-900/75 dark:text-slate-200 sm:text-[9px]">
                       {ev.scope === 'valley'
                         ? 'Kathmandu Valley'
                         : ev.scope === 'women'
@@ -325,16 +321,16 @@ export function DayInspector({
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-xs font-bold leading-snug text-slate-900 dark:text-white">
+                <p className="mt-1.5 break-words text-[15px] font-bold leading-snug text-slate-900 dark:text-white sm:mt-1 sm:text-xs">
                   {ev.titleEn}
                 </p>
                 {language === 'bilingual' && (
-                  <p className="font-ne text-[11px] font-medium text-slate-700 dark:text-slate-200">
+                  <p className="font-ne break-words py-0.5 text-[13px] font-medium leading-[1.45] text-slate-700 dark:text-slate-200 sm:text-[11px]">
                     {ev.titleNe}
                   </p>
                 )}
                 {ev.noteEn && (
-                  <p className="mt-0.5 text-[11px] leading-snug text-slate-600 dark:text-slate-300">
+                  <p className="mt-0.5 break-words text-[14px] leading-[1.5] text-slate-600 dark:text-slate-300 sm:text-[11px] sm:leading-snug">
                     {ev.noteEn}
                   </p>
                 )}
@@ -345,9 +341,9 @@ export function DayInspector({
       </div>
 
       {/* Personal Dates Manager */}
-      <div className="px-4 py-2.5">
+      <div className="px-4 py-3 sm:py-2.5">
         <div className="flex items-center justify-between gap-2">
-          <h4 className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 sm:text-[10px]">
             My Dates ({personalEvents.length})
           </h4>
           <button

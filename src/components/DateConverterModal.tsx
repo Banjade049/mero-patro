@@ -255,7 +255,7 @@ export function DateConverterModal({
                     const nextMax = getBsMonthDays(SUPPORTED_BS_YEAR, nextMonth)
                     if (bsDay > nextMax) setBsDay(nextMax)
                   }}
-                  className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-sm font-medium text-slate-900 focus:border-crimson-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-base font-medium text-slate-900 focus:border-crimson-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 sm:text-sm"
                 >
                   {BS_MONTHS.map((m) => (
                     <option key={m.index} value={m.index}>
@@ -275,7 +275,7 @@ export function DateConverterModal({
                   id="conv-bs-day"
                   value={clampedBsDay}
                   onChange={(e) => setBsDay(Number(e.target.value))}
-                  className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-sm font-medium tabular-nums text-slate-900 focus:border-crimson-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-base font-medium tabular-nums text-slate-900 focus:border-crimson-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 sm:text-sm"
                 >
                   {Array.from({ length: maxBsDay }, (_, i) => i + 1).map((d) => (
                     <option key={d} value={d}>
@@ -300,7 +300,7 @@ export function DateConverterModal({
                 max="2027-04-13"
                 value={adInput}
                 onChange={(e) => setAdInput(e.target.value)}
-                className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 focus:border-crimson-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base font-medium text-slate-900 focus:border-crimson-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 sm:text-sm"
               />
             </div>
           )}
