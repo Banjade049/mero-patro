@@ -13,6 +13,7 @@ interface AddEventModalProps {
     title: string
     category: PersonalCategory
     notes?: string
+    repeatYearly?: boolean
   }) => void
 }
 
@@ -33,6 +34,7 @@ export function AddEventModal({
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState<PersonalCategory>('Personal')
   const [notes, setNotes] = useState('')
+  const [repeatYearly, setRepeatYearly] = useState(false)
 
   useEffect(() => {
     if (!open) return
@@ -57,10 +59,12 @@ export function AddEventModal({
       title: trimmed,
       category,
       notes: notes.trim() || undefined,
+      repeatYearly,
     })
     setTitle('')
     setNotes('')
     setCategory('Personal')
+    setRepeatYearly(false)
     onClose()
   }
 
@@ -163,6 +167,16 @@ export function AddEventModal({
               className="mt-1.5 min-h-[44px] w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-crimson-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-crimson-400 dark:focus:bg-slate-950"
             />
           </div>
+
+          <label className="flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-300">
+            <input
+              type="checkbox"
+              checked={repeatYearly}
+              onChange={(e) => setRepeatYearly(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-300 text-crimson-600 focus:ring-crimson-500 dark:border-slate-600"
+            />
+            <span>Repeat every year on this BS date (birthdays / anniversaries)</span>
+          </label>
 
           <div className="flex items-center gap-2.5 pt-1">
             <button

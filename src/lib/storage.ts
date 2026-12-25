@@ -64,6 +64,7 @@ function isValidPersonalEvent(item: unknown): item is PersonalEvent {
   if (typeof ev.title !== 'string' || !ev.title.trim()) return false
   if (!VALID_CATEGORIES.includes(ev.category as PersonalCategory)) return false
   if (ev.notes !== undefined && typeof ev.notes !== 'string') return false
+  if (ev.repeatYearly !== undefined && typeof ev.repeatYearly !== 'boolean') return false
   return true
 }
 
@@ -134,6 +135,7 @@ export function parseImportedEventsJson(rawText: string): ImportResult {
         title: item.title.trim(),
         category: item.category,
         notes: item.notes?.trim() || undefined,
+        repeatYearly: item.repeatYearly || undefined,
         createdAt: typeof item.createdAt === 'string' ? item.createdAt : new Date().toISOString(),
       })
     } else {

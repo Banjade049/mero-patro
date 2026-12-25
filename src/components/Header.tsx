@@ -15,6 +15,7 @@ import {
   parseDateKey,
   toNepaliDigits,
 } from '../lib/bsCalendar'
+import { LiveNepalClock } from './LiveNepalClock'
 
 interface SearchResult {
   id: string
@@ -30,7 +31,6 @@ interface HeaderProps {
   theme: ThemeMode
   language: LanguageMode
   numerals: NumeralMode
-  nepalTime: string
   officialEvents: readonly OfficialEvent[]
   personalEvents: readonly PersonalEvent[]
   searchOpen: boolean
@@ -46,7 +46,6 @@ export function Header({
   theme,
   language,
   numerals,
-  nepalTime,
   officialEvents,
   personalEvents,
   searchOpen,
@@ -175,10 +174,10 @@ export function Header({
                 <span className="tabular-nums">
                   {numerals === 'ne' ? `${toNepaliDigits(2083)} BS` : '2083 BS'}
                 </span>
-                <span className="hidden items-center gap-1 sm:inline-flex" title="Current Nepal Standard Time (UTC+5:45)">
+                <span className="hidden items-center gap-1 sm:inline-flex">
                   <span aria-hidden="true">·</span>
                   <Clock className="h-2.5 w-2.5 opacity-80" />
-                  <span className="tabular-nums">{nepalTime} NST</span>
+                  <LiveNepalClock numerals={numerals} showSeconds />
                 </span>
               </p>
             </div>

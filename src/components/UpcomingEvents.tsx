@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { CalendarClock, ChevronRight } from 'lucide-react'
+import { memo, useMemo, useState } from 'react'
+import { CalendarClock, ChevronDown, ChevronRight, ChevronUp } from 'lucide-react'
 import type {
   AdDate,
   LanguageMode,
@@ -13,7 +13,6 @@ import {
   bsToAd,
   formatAdDateCompact,
   formatNum,
-  formatRelativeDay,
   getDaysDifferenceFromToday,
   parseDateKey,
 } from '../lib/bsCalendar'
@@ -36,6 +35,7 @@ interface UpcomingItem {
   diff: number
   isPublicHoliday: boolean
   isFestival: boolean
+  isFasting: boolean
   isPersonal: boolean
 }
 
@@ -43,10 +43,22 @@ const FILTER_PILLS: readonly { id: UpcomingFilter; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'holidays', label: 'Holidays' },
   { id: 'festivals', label: 'Festivals' },
+  { id: 'fasting', label: 'Fasting/Vrata' },
   { id: 'personal', label: 'My Dates' },
 ]
 
-export function UpcomingEvents({
+function formatCountdown(diff: number, numerals: NumeralMode): { text: string; isToday: boolean } {
+  if (diff === 0) return { text: 'Today', isToday: true }
+  if (diff === 1) return { text: 'Tomorrow', isToday: false }
+  if (diff < 30) return { text: `In ${formatNum(diff, numerals)} days`, isToday: false }
+  const months = Math.floor(diff / 30)
+  if (months === 1) return { text: `In ${formatNum(1, numerals)} month`, isToday: false }
+  return { text: `In ${formatNum(months, numerals)} months`, isToday: false }
+}
+
+const INITIAL_VISIBLE = 5
+
+export const UpcomingEvents = memo(function UpcomingEvents({
   todayAd,
   language,
   numerals,
@@ -55,6 +67,7 @@ export function UpcomingEvents({
   onJumpToDate,
 }: UpcomingEventsProps) {
   const [filter, setFilter] = useState<UpcomingFilter>('all')
+  const [expanded, setExpanded] = useState(false)
 
   const upcomingItems = useMemo<UpcomingItem[]>(() => {
     const items: UpcomingItem[] = []
@@ -77,6 +90,7 @@ export function UpcomingEvents({
         diff,
         isPublicHoliday: ev.isPublicHoliday,
         isFestival: ev.isFestival,
+        isFasting: Boolean(ev.isFasting || ev.kind === 'fasting'),
         isPersonal: false,
       })
     }
@@ -98,6 +112,7 @@ export function UpcomingEvents({
         diff,
         isPublicHoliday: false,
         isFestival: false,
+        isFasting: false,
         isPersonal: true,
       })
     }
@@ -111,6 +126,8 @@ export function UpcomingEvents({
         return upcomingItems.filter((i) => i.isPublicHoliday)
       case 'festivals':
         return upcomingItems.filter((i) => i.isFestival)
+      case 'fasting':
+        return upcomingItems.filter((i) => i.isFasting)
       case 'personal':
         return upcomingItems.filter((i) => i.isPersonal)
       default:
@@ -118,10 +135,13 @@ export function UpcomingEvents({
     }
   }, [upcomingItems, filter])
 
+  const visibleItems = expanded ? filtered : filtered.slice(0, INITIAL_VISIBLE)
+  const hasMore = filtered.length > INITIAL_VISIBLE
+
   return (
     <section
       aria-label="Upcoming Events and Countdowns"
-      className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.03] dark:border-slate-800/90 dark:bg-slate-900/80 lg:min-h-[180px] lg:flex-1"
+      className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.03] dark:border-slate-800/90 dark:bg-slate-900/80 lg:min-h-[160px] lg:flex-1"
     >
       <div className="shrink-0 border-b border-slate-100 px-4 py-2.5 dark:border-slate-800/80">
         <div className="flex items-center justify-between gap-2">
@@ -136,16 +156,19 @@ export function UpcomingEvents({
           </span>
         </div>
 
-        {/* Filter Pills */}
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        {/* Filter Tabs */}
+        <div className="mt-2 flex flex-wrap gap-1">
           {FILTER_PILLS.map((pill) => {
             const active = filter === pill.id
             return (
               <button
                 key={pill.id}
                 type="button"
-                onClick={() => setFilter(pill.id)}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                onClick={() => {
+                  setFilter(pill.id)
+                  setExpanded(false)
+                }}
+                className={`rounded-full px-2.5 py-1 text-[10.5px] font-semibold transition-colors ${
                   active
                     ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
@@ -158,18 +181,18 @@ export function UpcomingEvents({
         </div>
       </div>
 
-      {/* Smooth internally scrollable list on desktop, comfortable height on mobile */}
-      <div className="custom-scroll max-h-[380px] overflow-y-auto lg:max-h-none lg:flex-1">
-        {filtered.length === 0 ? (
-          <div className="px-4 py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+      {/* No nested scroll trap on mobile; smooth internal scroll on desktop */}
+      <div className="custom-scroll lg:flex-1 lg:overflow-y-auto">
+        {visibleItems.length === 0 ? (
+          <div className="px-4 py-7 text-center text-xs text-slate-500 dark:text-slate-400">
             {filter === 'personal'
               ? 'No upcoming personal dates in 2083 BS.'
               : 'No upcoming events matching this filter.'}
           </div>
         ) : (
           <ul className="divide-y divide-slate-100 dark:divide-slate-800/75">
-            {filtered.map((item) => {
-              const rel = formatRelativeDay(item.diff, numerals)
+            {visibleItems.map((item) => {
+              const countdown = formatCountdown(item.diff, numerals)
               return (
                 <li key={item.id}>
                   <button
@@ -204,15 +227,15 @@ export function UpcomingEvents({
 
                     <div className="flex shrink-0 items-center gap-1">
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums ${
-                          rel.isToday
+                        className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums ${
+                          countdown.isToday
                             ? 'bg-crimson-600 text-white'
                             : item.diff <= 7
                               ? 'badge-holiday-soft'
                               : 'border border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700/80 dark:bg-slate-800 dark:text-slate-200'
                         }`}
                       >
-                        {rel.compact}
+                        {countdown.text}
                       </span>
                       <ChevronRight className="h-3.5 w-3.5 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-500 dark:text-slate-600 dark:group-hover:text-slate-400" />
                     </div>
@@ -222,7 +245,29 @@ export function UpcomingEvents({
             })}
           </ul>
         )}
+
+        {hasMore && (
+          <div className="border-t border-slate-100 px-4 py-2 dark:border-slate-800/80">
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              className="flex w-full items-center justify-center gap-1 rounded-lg py-1 text-[11px] font-semibold text-crimson-600 transition-colors hover:bg-crimson-50 dark:text-crimson-300 dark:hover:bg-crimson-950/40"
+            >
+              {expanded ? (
+                <>
+                  <span>Show less</span>
+                  <ChevronUp className="h-3.5 w-3.5" />
+                </>
+              ) : (
+                <>
+                  <span>Show all ({formatNum(filtered.length, numerals)})</span>
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </>
+              )}
+            </button>
+          </div>
+        )}
       </div>
     </section>
   )
-}
+})

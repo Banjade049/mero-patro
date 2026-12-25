@@ -6,7 +6,7 @@
     <title>Safa Patro — सफा पात्रो | Clean Nepali Calendar 2083</title>
     <meta
       name="description"
-      content="Safa Patro (सफा पात्रो) — An ultra-fast, 100% ad-free Bikram Sambat 2083 Nepali calendar, holiday guide, BS-AD converter, and personal important dates tracker."
+      content="Safa Patro (सफा पात्रो) — Ultra-fast, offline-first, 100% ad-free Bikram Sambat 2083 Nepali calendar, Daily Panchanga, BS-AD converter, and personal dates tracker."
     />
     <link rel="icon" type="image/png" href="./favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -16,28 +16,37 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Mero Patro" />
     <meta name="theme-color" content="#0b1020" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <style>
+      html,
+      body {
+        background-color: #0b1020;
+        color: #f8fafc;
+        margin: 0;
+      }
+      html.light,
+      html.light body {
+        background-color: #f8fafc;
+        color: #0f172a;
+      }
+    </style>
     <script>
       (() => {
         try {
           const prefs = JSON.parse(localStorage.getItem('safa-patro:prefs') || '{}')
           const theme = prefs.theme
           const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-          if (theme === 'dark' || (!theme && prefersDark)) {
+          if (theme === 'light') {
+            document.documentElement.classList.add('light')
+          } else if (theme === 'dark' || (!theme && prefersDark) || !theme) {
             document.documentElement.classList.add('dark')
           }
         } catch {
-          // ignore storage errors
+          document.documentElement.classList.add('dark')
         }
       })()
     </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+  <body class="bg-slate-50 text-slate-900 antialiased dark:bg-[#0b1020] dark:text-slate-100">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -9,6 +9,9 @@ import {
   Clock,
   Download,
   Plus,
+  Repeat,
+  Sunrise,
+  Sunset,
   Trash2,
   Upload,
 } from 'lucide-react'
@@ -31,11 +34,12 @@ import {
   getWeekdayForAd,
   parseDateKey,
 } from '../lib/bsCalendar'
+import { formatSunTime, getPanchangaForBs } from '../lib/panchanga'
+import { LiveNepalClock } from './LiveNepalClock'
 
 interface DayInspectorProps {
   selectedBsKey: string
   todayAd: AdDate
-  nepalTime: string
   pulseKey: number
   language: LanguageMode
   numerals: NumeralMode
@@ -79,7 +83,6 @@ function getCategoryStyle(category: PersonalCategory) {
 export function DayInspector({
   selectedBsKey,
   todayAd,
-  nepalTime,
   pulseKey,
   language,
   numerals,
@@ -100,6 +103,7 @@ export function DayInspector({
   if (!bs) return null
 
   const ad = bsToAd(bs)
+  const panchanga = getPanchangaForBs(bs)
   const weekday = WEEKDAYS[getWeekdayForAd(ad)]
   const diff = getDaysDifferenceFromToday(bs, todayAd)
   const relative = formatRelativeDay(diff, numerals)
@@ -128,11 +132,18 @@ export function DayInspector({
     window.setTimeout(() => setBackupFeedback(null), 4500)
   }
 
+  const autoVrataTags = [
+    panchanga.isEkadashi ? (language === 'bilingual' ? 'एकादशी व्रत' : 'Ekadashi Vrata') : null,
+    panchanga.isPurnima ? (language === 'bilingual' ? 'पूर्णिमा' : 'Purnima') : null,
+    panchanga.isAunshi ? (language === 'bilingual' ? 'औंसी' : 'Aunshi') : null,
+    panchanga.isSankranti ? (language === 'bilingual' ? 'संक्रान्ति' : 'Sankranti') : null,
+  ].filter(Boolean) as string[]
+
   return (
     <section
       key={pulseKey > 0 ? `pulse-${pulseKey}` : 'inspector'}
-      aria-label="Selected Day Details and Personal Dates"
-      className={`custom-scroll shrink-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.03] dark:border-slate-800/90 dark:bg-slate-900/80 lg:max-h-[65%] lg:overflow-y-auto ${
+      aria-label="Selected Day Details and Daily Panchanga"
+      className={`custom-scroll shrink-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.03] dark:border-slate-800/90 dark:bg-slate-900/80 lg:max-h-[64%] lg:overflow-y-auto ${
         pulseKey > 0 ? 'animate-inspector-pulse' : ''
       }`}
     >
@@ -159,14 +170,14 @@ export function DayInspector({
                 ? 'bg-crimson-600 text-white'
                 : relative.isPast
                   ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-                  : 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-400/35'
+                  : 'border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-400/35 dark:bg-emerald-500/20 dark:text-emerald-200'
             }`}
           >
             {relative.text}
           </span>
         </div>
 
-        <h3 className="mt-1.5 text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+        <h3 className="mt-1 text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
           {formatBsDateFull(bs, numerals)}
         </h3>
         <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
@@ -177,9 +188,9 @@ export function DayInspector({
           ) : (
             <span />
           )}
-          <span className="inline-flex items-center gap-1 text-[10px] font-medium tabular-nums text-slate-500 dark:text-slate-400 sm:hidden">
+          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-slate-400 sm:hidden">
             <Clock className="h-2.5 w-2.5" />
-            {nepalTime} NST
+            <LiveNepalClock numerals={numerals} showSeconds />
           </span>
         </div>
         <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -187,8 +198,93 @@ export function DayInspector({
         </p>
       </div>
 
+      {/* Daily Panchanga (दैनिक पञ्चाङ्ग) */}
+      <div className="border-b border-slate-100 bg-slate-50/60 px-4 py-2.5 dark:border-slate-800/80 dark:bg-slate-950/35">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <h4 className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {language === 'bilingual' ? 'दैनिक पञ्चाङ्ग · Panchanga' : 'Daily Panchanga'}
+          </h4>
+          {autoVrataTags.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              {autoVrataTags.map((label) => (
+                <span
+                  key={label}
+                  className="badge-festival-soft font-ne rounded-full px-2 py-[1px] text-[9px] font-semibold"
+                >
+                  {label}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">
+          <div className="rounded-lg bg-white/80 px-2 py-1 dark:bg-slate-900/70">
+            <span className="block text-[9px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+              {language === 'bilingual' ? 'तिथि · Tithi' : 'Tithi'}
+            </span>
+            <span className={`font-semibold text-slate-900 dark:text-slate-100 ${language === 'bilingual' ? 'font-ne' : ''}`}>
+              {language === 'bilingual'
+                ? `${panchanga.tithiNe} (${panchanga.pakshaNe})`
+                : `${panchanga.tithiEn} (${panchanga.pakshaEn.split(' ')[0]})`}
+            </span>
+          </div>
+
+          <div className="rounded-lg bg-white/80 px-2 py-1 dark:bg-slate-900/70">
+            <span className="block text-[9px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+              {language === 'bilingual' ? 'नक्षत्र · Nakshatra' : 'Nakshatra'}
+            </span>
+            <span className={`font-semibold text-slate-900 dark:text-slate-100 ${language === 'bilingual' ? 'font-ne' : ''}`}>
+              {language === 'bilingual' ? panchanga.nakshatraNe : panchanga.nakshatraEn}
+            </span>
+          </div>
+
+          <div className="rounded-lg bg-white/80 px-2 py-1 dark:bg-slate-900/70">
+            <span className="block text-[9px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+              {language === 'bilingual' ? 'योग · Yoga' : 'Yoga'}
+            </span>
+            <span className={`font-semibold text-slate-900 dark:text-slate-100 ${language === 'bilingual' ? 'font-ne' : ''}`}>
+              {language === 'bilingual' ? panchanga.yogaNe : panchanga.yogaEn}
+            </span>
+          </div>
+
+          <div className="rounded-lg bg-white/80 px-2 py-1 dark:bg-slate-900/70">
+            <span className="block text-[9px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+              {language === 'bilingual' ? 'करण · Karana' : 'Karana'}
+            </span>
+            <span className={`font-semibold text-slate-900 dark:text-slate-100 ${language === 'bilingual' ? 'font-ne' : ''}`}>
+              {language === 'bilingual' ? panchanga.karanaNe : panchanga.karanaEn}
+            </span>
+          </div>
+
+          <div className="rounded-lg bg-white/80 px-2 py-1 dark:bg-slate-900/70">
+            <span className="block text-[9px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+              {language === 'bilingual' ? 'चन्द्रराशि · Moon Sign' : 'Moon Sign'}
+            </span>
+            <span className={`font-semibold text-slate-900 dark:text-slate-100 ${language === 'bilingual' ? 'font-ne' : ''}`}>
+              {language === 'bilingual' ? panchanga.moonSignNe : panchanga.moonSignEn}
+            </span>
+          </div>
+
+          <div className="flex flex-col justify-center rounded-lg bg-white/80 px-2 py-1 dark:bg-slate-900/70">
+            <div className="flex items-center justify-between gap-1 text-[10px] font-semibold tabular-nums text-amber-700 dark:text-amber-300">
+              <span className="inline-flex items-center gap-1" title="Sunrise (सूर्योदय)">
+                <Sunrise className="h-3 w-3" />
+                {formatSunTime(panchanga.sunrise, numerals)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-1 text-[10px] font-semibold tabular-nums text-indigo-600 dark:text-indigo-300">
+              <span className="inline-flex items-center gap-1" title="Sunset (सूर्यास्त)">
+                <Sunset className="h-3 w-3" />
+                {formatSunTime(panchanga.sunset, numerals)}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Official Holidays & Festivals */}
-      <div className="border-b border-slate-100 px-4 py-2 dark:border-slate-800/80">
+      <div className="border-b border-slate-100 px-4 py-2.5 dark:border-slate-800/80">
         <h4 className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Holidays & Festivals
         </h4>
@@ -213,7 +309,11 @@ export function DayInspector({
                         : 'bg-amber-600 text-white dark:bg-amber-500 dark:text-slate-950'
                     }`}
                   >
-                    {ev.isPublicHoliday ? 'Public Holiday' : 'Festival'}
+                    {ev.isPublicHoliday
+                      ? 'Public Holiday'
+                      : ev.kind === 'fasting'
+                        ? 'Fasting / Vrata'
+                        : 'Festival'}
                   </span>
                   {ev.scope && ev.scope !== 'national' && (
                     <span className="rounded-full bg-white/85 px-2 py-0.5 text-[9px] font-semibold capitalize text-slate-700 dark:bg-slate-900/75 dark:text-slate-200">
@@ -265,7 +365,7 @@ export function DayInspector({
             No personal dates saved here yet.
           </p>
         ) : (
-          <ul className="mt-2.5 space-y-2">
+          <ul className="mt-2 space-y-1.5">
             {personalEvents.map((pev) => {
               const style = getCategoryStyle(pev.category)
               const Icon = style.icon
@@ -275,12 +375,20 @@ export function DayInspector({
                   className={`flex items-start justify-between gap-2 rounded-xl border bg-slate-50/70 p-2.5 dark:bg-slate-950/50 ${style.border}`}
                 >
                   <div className="min-w-0">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${style.pill}`}
-                    >
-                      <Icon className="h-2.5 w-2.5" />
-                      {pev.category}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${style.pill}`}
+                      >
+                        <Icon className="h-2.5 w-2.5" />
+                        {pev.category}
+                      </span>
+                      {pev.repeatYearly && (
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-slate-200/80 px-1.5 py-0.5 text-[9px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                          <Repeat className="h-2.5 w-2.5" />
+                          Yearly
+                        </span>
+                      )}
+                    </div>
                     <p className="mt-1 break-words text-xs font-semibold text-slate-900 dark:text-slate-100">
                       {pev.title}
                     </p>

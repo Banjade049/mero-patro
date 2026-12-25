@@ -1,12 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
 import { Header } from './components/Header'
 import { CalendarGrid } from './components/CalendarGrid'
 import { DayInspector } from './components/DayInspector'
 import { UpcomingEvents } from './components/UpcomingEvents'
-import { DateConverterModal } from './components/DateConverterModal'
-import { AddEventModal } from './components/AddEventModal'
 import { EVENTS_2083, indexOfficialEvents } from './data/events2083'
-import { formatCurrentNepalTime, getTodayNepal, parseDateKey } from './lib/bsCalendar'
+import { getTodayNepal, parseDateKey } from './lib/bsCalendar'
 import {
   exportPersonalEventsJson,
   loadPersonalEvents,
@@ -16,6 +14,14 @@ import {
   savePreferences,
 } from './lib/storage'
 import type { PersonalCategory, PersonalEvent, UserPreferences } from './types/calendar'
+
+// Lazy-load non-critical modals so initial mobile load only parses calendar + today's inspector
+const DateConverterModal = lazy(() =>
+  import('./components/DateConverterModal').then((m) => ({ default: m.DateConverterModal })),
+)
+const AddEventModal = lazy(() =>
+  import('./components/AddEventModal').then((m) => ({ default: m.AddEventModal })),
+)
 
 export function App() {
   const today = useMemo(() => getTodayNepal(), [])
@@ -32,7 +38,6 @@ export function App() {
   const [converterOpen, setConverterOpen] = useState(false)
   const [addModalOpen, setAddModalOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
-  const [now, setNow] = useState(() => new Date())
 
   const officialByDate = useMemo(() => indexOfficialEvents(), [])
 
@@ -40,29 +45,17 @@ export function App() {
     const map = new Map<string, PersonalEvent[]>()
     for (const ev of personalEvents) {
       const list = map.get(ev.bsDate)
-      if (list) {
-        list.push(ev)
-      } else {
-        map.set(ev.bsDate, [ev])
-      }
+      if (list) list.push(ev)
+      else map.set(ev.bsDate, [ev])
     }
     return map
   }, [personalEvents])
 
-  // Update lightweight NST clock once per minute
+  // Sync dark/light class (matching critical inline CSS in index.html) and persist prefs
   useEffect(() => {
-    const interval = window.setInterval(() => setNow(new Date()), 60_000)
-    return () => window.clearInterval(interval)
-  }, [])
-
-  const nepalTime = useMemo(
-    () => formatCurrentNepalTime(prefs.numerals, now),
-    [prefs.numerals, now],
-  )
-
-  // Sync dark mode class and persist preferences
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', prefs.theme === 'dark')
+    const root = document.documentElement
+    root.classList.toggle('dark', prefs.theme === 'dark')
+    root.classList.toggle('light', prefs.theme === 'light')
     savePreferences(prefs)
   }, [prefs])
 
@@ -149,6 +142,7 @@ export function App() {
       title: string
       category: PersonalCategory
       notes?: string
+      repeatYearly?: boolean
     }) => {
       const id =
         typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
@@ -160,6 +154,7 @@ export function App() {
         title: input.title,
         category: input.category,
         notes: input.notes,
+        repeatYearly: input.repeatYearly || undefined,
         createdAt: new Date().toISOString(),
       }
       setPersonalEvents((prev) => [...prev, newEvent])
@@ -190,12 +185,11 @@ export function App() {
   const selectedPersonalEvents = personalByDate.get(selectedBsKey) ?? []
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen overflow-x-clip bg-slate-50 text-slate-900 transition-colors dark:bg-[#0b1020] dark:text-slate-100">
       <Header
         theme={prefs.theme}
         language={prefs.language}
         numerals={prefs.numerals}
-        nepalTime={nepalTime}
         officialEvents={EVENTS_2083}
         personalEvents={personalEvents}
         searchOpen={searchOpen}
@@ -246,7 +240,6 @@ export function App() {
               <DayInspector
                 selectedBsKey={selectedBsKey}
                 todayAd={today.ad}
-                nepalTime={nepalTime}
                 pulseKey={inspectorPulseKey}
                 language={prefs.language}
                 numerals={prefs.numerals}
@@ -276,31 +269,36 @@ export function App() {
           <p>
             <span className="font-semibold text-slate-700 dark:text-slate-200">Safa Patro</span>{' '}
             {prefs.language === 'bilingual' && <span className="font-ne">(सफा पात्रो)</span>} —
-            100% ad-free, zero tracking, stored locally on your device.
+            100% ad-free, offline-first, stored locally on your device.
           </p>
           <p className="tabular-nums">Bikram Sambat 2083 (Apr 14, 2026 – Apr 13, 2027)</p>
         </div>
       </footer>
 
-      <DateConverterModal
-        key={converterOpen ? `open-${selectedBsKey}` : 'closed'}
-        open={converterOpen}
-        initialBsKey={selectedBsKey}
-        language={prefs.language}
-        numerals={prefs.numerals}
-        officialByDate={officialByDate}
-        onClose={() => setConverterOpen(false)}
-        onJumpToDate={handleJumpToDate}
-      />
-
-      <AddEventModal
-        key={addModalOpen ? `add-${selectedBsKey}` : 'add-closed'}
-        open={addModalOpen}
-        bsKey={selectedBsKey}
-        numerals={prefs.numerals}
-        onClose={() => setAddModalOpen(false)}
-        onSave={handleAddPersonalEvent}
-      />
+      <Suspense fallback={null}>
+        {converterOpen && (
+          <DateConverterModal
+            key={`open-${selectedBsKey}`}
+            open={converterOpen}
+            initialBsKey={selectedBsKey}
+            language={prefs.language}
+            numerals={prefs.numerals}
+            officialByDate={officialByDate}
+            onClose={() => setConverterOpen(false)}
+            onJumpToDate={handleJumpToDate}
+          />
+        )}
+        {addModalOpen && (
+          <AddEventModal
+            key={`add-${selectedBsKey}`}
+            open={addModalOpen}
+            bsKey={selectedBsKey}
+            numerals={prefs.numerals}
+            onClose={() => setAddModalOpen(false)}
+            onSave={handleAddPersonalEvent}
+          />
+        )}
+      </Suspense>
     </div>
   )
 }

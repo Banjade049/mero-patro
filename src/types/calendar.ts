@@ -10,7 +10,7 @@ export interface AdDate {
   day: number // 1-31
 }
 
-export type OfficialEventKind = 'holiday' | 'festival'
+export type OfficialEventKind = 'holiday' | 'festival' | 'fasting'
 
 export type HolidayScope = 'national' | 'valley' | 'women' | 'community'
 
@@ -24,6 +24,7 @@ export interface OfficialEvent {
   kind: OfficialEventKind
   isPublicHoliday: boolean
   isFestival: boolean
+  isFasting?: boolean
   scope?: HolidayScope
   noteEn?: string
   noteNe?: string
@@ -37,13 +38,14 @@ export interface PersonalEvent {
   title: string
   category: PersonalCategory
   notes?: string
+  repeatYearly?: boolean
   createdAt: string // ISO string
 }
 
 export type LanguageMode = 'bilingual' | 'en'
 export type NumeralMode = 'ne' | 'en'
 export type ThemeMode = 'light' | 'dark'
-export type UpcomingFilter = 'all' | 'holidays' | 'festivals' | 'personal'
+export type UpcomingFilter = 'all' | 'holidays' | 'festivals' | 'fasting' | 'personal'
 
 export interface UserPreferences {
   theme: ThemeMode
@@ -68,4 +70,28 @@ export interface BackupPayload {
   version: 1
   exportedAt: string
   events: PersonalEvent[]
+}
+
+export interface PanchangaInfo {
+  tithiIndex: number // 0-29
+  tithiNumber: number // 1-15
+  tithiNe: string
+  tithiEn: string
+  pakshaNe: string // शुक्ल पक्ष | कृष्ण पक्ष
+  pakshaEn: string // Shukla Paksha | Krishna Paksha
+  isShukla: boolean
+  nakshatraNe: string
+  nakshatraEn: string
+  yogaNe: string
+  yogaEn: string
+  karanaNe: string
+  karanaEn: string
+  moonSignNe: string
+  moonSignEn: string
+  sunrise: string // e.g. "05:38 AM"
+  sunset: string // e.g. "06:34 PM"
+  isEkadashi: boolean
+  isPurnima: boolean
+  isAunshi: boolean
+  isSankranti: boolean
 }
